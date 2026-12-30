@@ -1,0 +1,50 @@
+# Gradle, local tools and IDEs
+.gradle/
+.gradle-user-home/
+build/
+out/
+.tools/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+*.launch
+.DS_Store
+Thumbs.db
+
+# Minecraft development instances and diagnostic data
+/run*/
+/world*/
+/saves/
+/config/
+logs/
+crash-reports/
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# Local configuration, credentials, model weights and recordings
+.env
+.env.*
+*.local.*
+local.properties
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+/models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+/recordings/
+*.wav
+
+# Only the verified Gradle bootstrap binary belongs in Git
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip

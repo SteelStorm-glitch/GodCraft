@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="godcraft"
+version="${mod_version}"
+displayName="GodCraft"
+description="Foundation for an in-game AI deity."
+
+[[dependencies.godcraft]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version}]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.godcraft]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"

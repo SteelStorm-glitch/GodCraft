@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+group = 'io.github.steelstormglitch.godcraft'
+version = mod_version
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+}
+
+// The development server can start without authentication. Keep new runs local.
+def prepareLocalServer = tasks.register('prepareLocalServer') {
+    def config = layout.projectDirectory.file('run/server/server.properties').asFile
+    doLast {
+        if (!config.exists()) {
+            config.parentFile.mkdirs()
+            config.setText('server-ip=127.0.0.1\n', 'UTF-8')
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.test
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            taskBefore prepareLocalServer
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        godcraft {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
+
+def metadata = tasks.register('generateModMetadata', ProcessResources) {
+    def values = [mod_version: project.version, minecraft_version: project.minecraft_version,
+                  neo_version: project.neo_version]
+    inputs.properties(values)
+    from 'src/main/templates'
+    expand(values)
+    into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir(metadata)
+neoForge.ideSyncTask metadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    testImplementation 'com.electronwill.night-config:toml:3.8.3'
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def modJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    inputs.file(modJar)
+    systemProperty 'godcraft.jar', modJar.get().asFile.absolutePath
+    systemProperty 'godcraft.version', project.version
+}
